@@ -1,39 +1,70 @@
 pub mod render;
 
 use macroquad::prelude::*;
+use std::error::Error;
 
+/// Stores all the textures
 pub struct Texture {
-	pub grass_top: Texture2D,
-	pub grass_side: Texture2D,
+	/// Stores the grass texture
+	pub grass: GrassTexture,
+
+	/// Stores the dirt texture
 	pub dirt: Texture2D,
+
+	/// Stores the cobblestone texture
 	pub cobblestone: Texture2D,
 }
 impl Texture {
-	pub async fn new() -> Self {
-		let textures: [Texture2D; 4] = [
-			load_texture("assets/textures/blocks/grass_top.png")
-				.await
-				.unwrap(),
-			load_texture("assets/textures/blocks/grass_side.png")
-				.await
-				.unwrap(),
-			load_texture("assets/textures/blocks/dirt.png")
-				.await
-				.unwrap(),
-			load_texture("assets/textures/blocks/cobblestone.png")
-				.await
-				.unwrap(),
+	/// Create a new set of textures
+	///
+	/// # Returns
+	///
+	/// `Ok(Self)` if nothing goes wrong, else `Err(Box<dyn Error>)`
+	pub async fn new() -> Result<Self, Box<dyn Error>> {
+		let paths: [&str; 4] = [
+			"blocks/grass_top.png",
+			"blocks/grass_side.png",
+			"blocks/dirt.png",
+			"blocks/cobblestone.png",
 		];
 
-		for texture in textures.iter() {
-			texture.set_filter(FilterMode::Nearest);
+		let mut loaded: Vec<Texture2D> = Vec::with_capacity(paths.len());
+		for path in paths {
+			let tex: Texture2D = load_texture(&("assets/textures/".to_string() + path)).await?;
+			tex.set_filter(FilterMode::Nearest);
+			loaded.push(tex);
 		}
 
-		Texture {
-			grass_top: textures[0].clone(),
-			grass_side: textures[1].clone(),
-			dirt: textures[2].clone(),
-			cobblestone: textures[3].clone(),
+		let [grass_top, grass_side, dirt, cobblestone]: [Texture2D; 4] = loaded
+			.try_into()
+			.map_err(|_| "Failed to unpack loaded texture")?;
+
+		Ok( Self {
+			grass: GrassTexture::new(grass_top, grass_side),
+			dirt,
+			cobblestone,
+		} )
+	}
+}
+
+/// Stores the GrassTexture
+pub struct GrassTexture {
+	/// The top side of the grass
+	top: Texture2D,
+
+	/// The side side of the grass
+	side: Texture2D,
+}
+impl GrassTexture {
+	/// Create a new [GrassTexture]
+	///
+	/// # Returns
+	///
+	/// The new self
+	fn new(top: Texture2D, side: Texture2D) -> Self {
+		Self {
+			top,
+			side,
 		}
 	}
 }

@@ -1,4 +1,2 @@
 @echo off
-cargo run
-pause
-exit
+cargo run --release

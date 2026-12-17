@@ -1,34 +1,79 @@
-use crate::{Block, Player, Texture, World};
+use crate::{
+	Block,
+	Player,
+	Texture,
+	World,
+	elapsed,
+};
+use Face::*;
 use macroquad::prelude::*;
 
-pub fn render(player: &Player, world: &mut World, look_angle: Vec2) {
+/// Which face we're rendering
+#[derive(PartialEq)]
+enum Face {
+	/// The top face
+	Top,
+
+	/// The Downtom face
+	Down,
+
+	/// The left face
+	Left,
+
+	/// The right face
+	Right,
+
+	/// The front face
+	Front,
+
+	/// The back face
+	Back,
+}
+
+/// Render the worlds
+///
+/// # Arguments
+///
+/// * `player` - the player which tells us where the POV is
+/// * `world` - the world we're rendering
+pub fn render(player: &Player, world: &mut World) {
 	clear_background(Color::from_hex(0x7FCCFFFF));
 
-	let position: Vec3 = player.pos;
-	let yaw_rad: f32 = look_angle.x.to_radians();
-	let pitch_rad: f32 = look_angle.y.to_radians();
+	let head_pos: Vec3 = player.pos + vec3(0.0, 1.62, 0.0);
+	let yaw_rad: f32 = player.look_angle.x.to_radians();
+	let pitch_rad: f32 = player.look_angle.y.to_radians();
 	let front: Vec3 = vec3(
 		yaw_rad.cos() * pitch_rad.cos(),
 		pitch_rad.sin(),
 		yaw_rad.sin() * pitch_rad.cos(),
 	);
-	let target: Vec3 = position + front;
+	let target: Vec3 = head_pos + front;
 
 	set_camera(&Camera3D {
-		position,
+		position: head_pos,
 		target,
 		up: vec3(0.0, 1.0, 0.0),
+		fovy: 90.0_f32.to_radians(),
 		..Default::default()
 	});
 
 	for chunk in world.data.values_mut() {
 		for mesh in chunk.meshes.iter_mut() {
-			// gl_use_default_material();
 			draw_mesh(mesh);
 		}
 	}
 }
 
+/// Creates a vertex
+///
+/// # Arguments
+///
+/// * `pos` - the position of the vertex
+/// * `uv` - the texture coordinate
+///
+/// # Returns
+///
+/// The vertex we just create
 fn create_vertex(pos: Vec3, uv: Vec2) -> Vertex {
 	Vertex {
 		position: pos,
@@ -38,11 +83,20 @@ fn create_vertex(pos: Vec3, uv: Vec2) -> Vertex {
 	}
 }
 
+/// Build a chunk
+///
+/// # Argument
+///
+/// * `data` - the chunk we're building
+/// * `coord` - the coordinate of the chunk
+/// * `texture` - the texture we're using the render
+///
+/// # Returns
+///
+/// A vector of Mesh for that chunk
 pub fn build_chunk(
 	data: &[[[Block; 16]; 16]; 16],
-	x: i32,
-	y: i32,
-	z: i32,
+	coord: IVec3,
 	textures: &Texture,
 ) -> Vec<Mesh> {
 	let mut meshes: Vec<Mesh> = Vec::new();
@@ -51,7 +105,7 @@ pub fn build_chunk(
 	let mut indices: [Vec<u16>; 4] = [const { Vec::new() }; 4];
 	let mut counter: [u16; 4] = [0; 4];
 
-	let chunk_offset: Vec3 = vec3(x as f32 * 16.0, y as f32 * 16.0, z as f32 * 16.0);
+	let chunk_offset: Vec3 = vec3(coord.x as f32 * 16.0, coord.y as f32 * 16.0, coord.z as f32 * 16.0);
 
 	for (z, y, x) in (0..16).flat_map(|z: usize| {
 		(0..16)
@@ -69,8 +123,8 @@ pub fn build_chunk(
 					vertices: std::mem::take(&mut vertices[i]),
 					indices: std::mem::take(&mut indices[i]),
 					texture: match i {
-						0 => Some(textures.grass_top.clone()),
-						1 => Some(textures.grass_side.clone()),
+						0 => Some(textures.grass.top.clone()),
+						1 => Some(textures.grass.side.clone()),
 						2 => Some(textures.dirt.clone()),
 						3 => Some(textures.cobblestone.clone()),
 						_ => unreachable!(),
@@ -102,7 +156,8 @@ pub fn build_chunk(
 			Block::Cobblestone => 3,
 			_ => unreachable!(),
 		};
-		build_up(
+		build(
+			Top,
 			(x, y, z),
 			p,
 			data,
@@ -116,7 +171,8 @@ pub fn build_chunk(
 			Block::Cobblestone => 3,
 			_ => unreachable!(),
 		};
-		build_down(
+		build(
+			Down,
 			(x, y, z),
 			p,
 			data,
@@ -130,7 +186,8 @@ pub fn build_chunk(
 			Block::Cobblestone => 3,
 			_ => unreachable!(),
 		};
-		build_left(
+		build(
+			Left,
 			(x, y, z),
 			p,
 			data,
@@ -144,7 +201,8 @@ pub fn build_chunk(
 			Block::Cobblestone => 3,
 			_ => unreachable!(),
 		};
-		build_right(
+		build(
+			Right,
 			(x, y, z),
 			p,
 			data,
@@ -158,7 +216,8 @@ pub fn build_chunk(
 			Block::Cobblestone => 3,
 			_ => unreachable!(),
 		};
-		build_front(
+		build(
+			Front,
 			(x, y, z),
 			p,
 			data,
@@ -172,7 +231,8 @@ pub fn build_chunk(
 			Block::Cobblestone => 3,
 			_ => unreachable!(),
 		};
-		build_back(
+		build(
+			Back,
 			(x, y, z),
 			p,
 			data,
@@ -185,8 +245,8 @@ pub fn build_chunk(
 	for i in 0..4 {
 		if !vertices[i].is_empty() {
 			let tex_handle = match i {
-				0 => Some(textures.grass_top.clone()),
-				1 => Some(textures.grass_side.clone()),
+				0 => Some(textures.grass.top.clone()),
+				1 => Some(textures.grass.side.clone()),
 				2 => Some(textures.dirt.clone()),
 				3 => Some(textures.cobblestone.clone()),
 				_ => None,
@@ -203,7 +263,19 @@ pub fn build_chunk(
 	meshes
 }
 
-fn build_up(
+/// Builds the texture
+///
+/// # Arguments
+///
+/// *	`face` - which face we're building
+/// * `coord` - the coordinate of the upper texture
+/// * `p` - the positions of the 8 corner of the 3D cube it's part of
+/// * `data` - the chunk the texture belongs in
+/// * `indicies` - the indicies that joins to form triangles
+/// * `vertices` - the corner pieces to form all the block face
+/// * `counter` - the total amount to vertices there are
+fn build(
+	face: Face,
 	coord: (usize, usize, usize),
 	p: [Vec3; 8],
 	data: &[[[Block; 16]; 16]; 16],
@@ -211,156 +283,105 @@ fn build_up(
 	vertices: &mut Vec<Vertex>,
 	counter: &mut u16,
 ) {
-	if coord.1 != 0 && data[coord.2][coord.1 - 1][coord.0] != Block::Air {
+	// Look at 2de136f for a more readable version
+	if
+		(if face == Top || face == Down { coord.1 }
+		else if face == Left || face == Right { coord.2 }
+		else { coord.0 })
+			!= (if face == Top || face == Left || face == Front { 0 }
+				else { 15 })
+		&& data
+			[coord.2 + (face == Right) as usize - (face == Left) as usize]
+			[coord.1 + (face == Down) as usize - (face == Top) as usize]
+			[coord.0 + (face == Back) as usize - (face == Front) as usize]
+				!= Block::Air
+	{
 		return;
 	}
-	vertices.push(create_vertex(p[3], vec2(0.0, 0.0)));
-	vertices.push(create_vertex(p[2], vec2(1.0, 0.0)));
-	vertices.push(create_vertex(p[6], vec2(1.0, 1.0)));
-	vertices.push(create_vertex(p[7], vec2(0.0, 1.0)));
+	vertices.push(create_vertex(
+		p[
+			match face {
+				Down | Left | Front => 0,
+				Back => 1,
+				Top => 3,
+				Right => 4,
+			}
+		],
+		match face {
+			Top | Down => vec2(0.0, 0.0),
+			Left | Right => vec2(1.0, 1.0),
+			Front | Back => vec2(0.0, 1.0),
+		}
+	));
+	vertices.push(create_vertex(
+		p[
+			match face {
+				Down | Left => 1,
+				Top | Back => 2,
+				Front => 3,
+				Right => 5,
+			}
+		],
+		match face {
+			Top | Down => vec2(1.0, 0.0),
+			Left | Right => vec2(0.0, 1.0),
+			Front | Back => vec2(0.0, 0.0),
+		}
+	));
+	vertices.push(create_vertex(
+		p[
+			match face {
+				Left => 2,
+				Down => 5,
+				Top | Right | Back => 6,
+				Front => 7,
+			}
+		],
+		match face {
+			Top | Down => vec2(1.0, 1.0),
+			Left | Right => vec2(0.0, 0.0),
+			Front | Back => vec2(1.0, 0.0),
+		}
+	));
+	vertices.push(create_vertex(
+		p[
+			match face {
+				Left => 3,
+				Down | Front => 4,
+				Back => 5,
+				Top | Right => 7,
+			}
+		],
+		match face {
+			Top | Down => vec2(0.0, 1.0),
+			Left | Right => vec2(1.0, 0.0),
+			Front | Back => vec2(1.0, 1.0),
+		}
+	));
 
 	indices.extend_from_slice(&[
 		*counter,
-		*counter + 1,
-		*counter + 2,
+		*counter
+			+ match face {
+				Top | Right | Front => 1,
+				Down | Left | Back => 2,
+			},
+		*counter
+			+ match face {
+				Down | Left | Back => 1,
+				Top | Right | Front => 2,
+			},
 		*counter,
-		*counter + 2,
-		*counter + 3,
-	]);
-	*counter += 4;
-}
-
-fn build_down(
-	coord: (usize, usize, usize),
-	p: [Vec3; 8],
-	data: &[[[Block; 16]; 16]; 16],
-	indices: &mut Vec<u16>,
-	vertices: &mut Vec<Vertex>,
-	counter: &mut u16,
-) {
-	if coord.1 != 15 && data[coord.2][coord.1 + 1][coord.0] != Block::Air {
-		return;
-	}
-	vertices.push(create_vertex(p[0], vec2(0.0, 0.0)));
-	vertices.push(create_vertex(p[1], vec2(1.0, 0.0)));
-	vertices.push(create_vertex(p[5], vec2(1.0, 1.0)));
-	vertices.push(create_vertex(p[4], vec2(0.0, 1.0)));
-
-	indices.extend_from_slice(&[
-		*counter,
-		*counter + 2,
-		*counter + 1,
-		*counter,
-		*counter + 3,
-		*counter + 2,
-	]);
-	*counter += 4;
-}
-
-fn build_left(
-	coord: (usize, usize, usize),
-	p: [Vec3; 8],
-	data: &[[[Block; 16]; 16]; 16],
-	indices: &mut Vec<u16>,
-	vertices: &mut Vec<Vertex>,
-	counter: &mut u16,
-) {
-	if coord.2 != 0 && data[coord.2 - 1][coord.1][coord.0] != Block::Air {
-		return;
-	}
-	vertices.push(create_vertex(p[0], vec2(1.0, 1.0)));
-	vertices.push(create_vertex(p[1], vec2(0.0, 1.0)));
-	vertices.push(create_vertex(p[2], vec2(0.0, 0.0)));
-	vertices.push(create_vertex(p[3], vec2(1.0, 0.0)));
-
-	indices.extend_from_slice(&[
-		*counter,
-		*counter + 2,
-		*counter + 1,
-		*counter,
-		*counter + 3,
-		*counter + 2,
-	]);
-	*counter += 4;
-}
-
-fn build_right(
-	coord: (usize, usize, usize),
-	p: [Vec3; 8],
-	data: &[[[Block; 16]; 16]; 16],
-	indices: &mut Vec<u16>,
-	vertices: &mut Vec<Vertex>,
-	counter: &mut u16,
-) {
-	if coord.2 != 15 && data[coord.2 + 1][coord.1][coord.0] != Block::Air {
-		return;
-	}
-	vertices.push(create_vertex(p[4], vec2(1.0, 1.0)));
-	vertices.push(create_vertex(p[5], vec2(0.0, 1.0)));
-	vertices.push(create_vertex(p[6], vec2(0.0, 0.0)));
-	vertices.push(create_vertex(p[7], vec2(1.0, 0.0)));
-
-	indices.extend_from_slice(&[
-		*counter,
-		*counter + 1,
-		*counter + 2,
-		*counter,
-		*counter + 2,
-		*counter + 3,
-	]);
-	*counter += 4;
-}
-
-fn build_front(
-	coord: (usize, usize, usize),
-	p: [Vec3; 8],
-	data: &[[[Block; 16]; 16]; 16],
-	indices: &mut Vec<u16>,
-	vertices: &mut Vec<Vertex>,
-	counter: &mut u16,
-) {
-	if coord.0 != 0 && data[coord.2][coord.1][coord.0 - 1] != Block::Air {
-		return;
-	}
-	vertices.push(create_vertex(p[0], vec2(0.0, 1.0)));
-	vertices.push(create_vertex(p[3], vec2(0.0, 0.0)));
-	vertices.push(create_vertex(p[7], vec2(1.0, 0.0)));
-	vertices.push(create_vertex(p[4], vec2(1.0, 1.0)));
-
-	indices.extend_from_slice(&[
-		*counter,
-		*counter + 1,
-		*counter + 2,
-		*counter,
-		*counter + 2,
-		*counter + 3,
-	]);
-	*counter += 4;
-}
-
-fn build_back(
-	coord: (usize, usize, usize),
-	p: [Vec3; 8],
-	data: &[[[Block; 16]; 16]; 16],
-	indices: &mut Vec<u16>,
-	vertices: &mut Vec<Vertex>,
-	counter: &mut u16,
-) {
-	if coord.0 != 15 && data[coord.2][coord.1][coord.0 + 1] != Block::Air {
-		return;
-	}
-	vertices.push(create_vertex(p[1], vec2(0.0, 1.0)));
-	vertices.push(create_vertex(p[2], vec2(0.0, 0.0)));
-	vertices.push(create_vertex(p[6], vec2(1.0, 0.0)));
-	vertices.push(create_vertex(p[5], vec2(1.0, 1.0)));
-
-	indices.extend_from_slice(&[
-		*counter,
-		*counter + 2,
-		*counter + 1,
-		*counter,
-		*counter + 3,
-		*counter + 2,
+		*counter
+			+ match face {
+				Top | Right | Front => 2,
+				Down | Left | Back => 3,
+			},
+		*counter
+			+ match face {
+				Top | Right | Front => 3,
+				Down | Left | Back => 2,
+			},
 	]);
 	*counter += 4;
 }

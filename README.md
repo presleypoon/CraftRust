@@ -2,11 +2,10 @@
 
 ## **I am not working in Mojang nor assosiated with Microsoft and Mojang**
 
-This is a recreation of Minecraft
-
-This is just for education purposes, and I'm not making any plans on making money off this.
-
-Everything is original; code, texture, future sound (inc. music) is made by me, or people I know.
+This is a recreation of Minecraft  
+This is just for education purposes, and I'm not making any plans on making money off this.  
+Everything is original; code, texture, future sound (inc. music) are made by me or people in the [credits](./credits.md).  
+The todo list for the devs can be found in the [todo list](./todo.md)
 
 ## Bugs
 
@@ -14,12 +13,14 @@ Report any bugs in any **released** version, not commits though, commmits are li
 
 I'll put any known bugs in the section below
 
-## Known Bugs
+### Known Bugs
 
-* Can't Move
-* Game logic don't work
+None
 
 ## Inconsistancy
 
-* Block "Rock" $\rightarrow$ "Cobblestone"
-* Player will fall indefinitely $\rightarrow$ it will be until they hit the i32 limit
+* Block "Rock" -> "Cobblestone"
+
+## Will Fix
+
+The lag (30ms on my end, or 33FPS) will be improved to be at least 60FPS _hopefully_
