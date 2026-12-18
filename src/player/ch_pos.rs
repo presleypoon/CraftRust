@@ -17,9 +17,15 @@ impl Player {
 	///
 	/// * `world` - the world the player is interacting
 	pub fn move_player(&mut self, world: &World) {
-		let accel: Vec3 = self.find_accel();
-		self.change_pos(&world);
-		self.change_vel(accel);
+		self.change_vel();
+		self.change_pos(world);
+	}
+
+	/// Change the velocity of the player
+	fn change_vel(&mut self) {
+		self.vel += self.find_accel();
+		self.on_ground = false;
+		self.vel *= DRAG;
 	}
 
 	/// Find the acceleration as Vec3 for the player using the angle we're looking from and key
@@ -35,17 +41,17 @@ impl Player {
 
 		let f: f32 = (is_key_down(KeyCode::W) as i32 - is_key_down(KeyCode::S) as i32) as f32;
 		let r: f32 = (is_key_down(KeyCode::D) as i32 - is_key_down(KeyCode::A) as i32) as f32;
+		let up: Vec3 = vec3(
+			0.0,
+			if is_key_down(KeyCode::Space) && self.on_ground {
+				0.42
+			} else {
+				0.0
+			},
+			0.0
+		);
 
 		let gravity = if DEBUG { Vec3::ZERO } else { GRAVITY };
-		(forward * f + right * r).normalize_or_zero() * 0.1 + gravity
-	}
-
-	/// Change the velocity of the player
-	///
-	/// # Arguments
-	///
-	/// * `accel` - the acceleration that we're adding to the velocity
-	fn change_vel(&mut self, accel: Vec3) {
-		self.vel = DRAG * (self.vel + accel);
+		(forward * f + right * r).normalize_or_zero() * 0.1 + gravity + up
 	}
 }

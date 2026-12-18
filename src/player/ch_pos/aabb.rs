@@ -29,6 +29,11 @@ impl Aabb {
 		}
 	}
 
+	/// Checks is the player in the air or overlapping the block
+	///
+	/// # Returns
+	///
+	/// `true` if no blocks is in the AABB, `false` if there's any
 	fn is_in_air(&self, world: &World) -> bool {
 		const EPS: f32 = 1.0 / 128.0;
 		for x_i in self.min.x.floor() as i32 ..= (self.max.x - EPS).floor() as i32 {
@@ -47,6 +52,10 @@ impl Aabb {
 
 impl Player {
 	/// Changes the position of the player
+	///
+	/// # Arguments
+	///
+	/// * `world` - the world we're moving in
 	pub fn change_pos(&mut self, world: &World) {
 		self.cal_player_pos(world);
 	}
@@ -114,6 +123,7 @@ impl Player {
 			let aabb: Aabb = Aabb::from_feet(candidate_pos);
 
 			if !aabb.is_in_air(world) {
+				self.on_ground = true;
 				self.pos.y = if step > 0.0 {
 					(self.pos.y / STEP_SIZE).floor()
 				} else {

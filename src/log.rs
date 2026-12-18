@@ -4,10 +4,10 @@ macro_rules! info {
 	($($arg:tt)*) => {{
 		use chrono::Local;
 		println!(
-			"[INFO {}:{}][{}] {}",
+			"[{}] [INFO {}:{}] {}",
+			Local::now().format("%Y-%m-%d %H:%M:%S"),
 			file!(),
 			line!(),
-			Local::now().format("%Y-%m-%d %H:%M:%S"),
 			format!($($arg)*)
 		);
 	}};
@@ -22,10 +22,10 @@ macro_rules! warn {
 		println!(
 			"{}",
 			format!(
-				"[WARN {}:{}][{}] {}",
+				"[{}] [WARN {}:{}] {}",
+				Local::now().format("%Y-%m-%d %H:%M:%S"),
 				file!(),
 				line!(),
-				Local::now().format("%Y-%m-%d %H:%M:%S"),
 				format!($($arg)*)
 			).yellow()
 		);
@@ -41,10 +41,10 @@ macro_rules! error {
 		println!(
 			"{}",
 			format!(
-				"[ERROR {}:{}][{}] {}",
+				"[{}] [ERROR {}:{}] {}",
+				Local::now().format("%Y-%m-%d %H:%M:%S"),
 				file!(),
 				line!(),
-				Local::now().format("%Y-%m-%d %H:%M:%S"),
 				format!($($arg)*)
 			).red()
 		);

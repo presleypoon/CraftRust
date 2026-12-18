@@ -19,6 +19,9 @@ pub struct Player {
 
 	/// The angle the player is looking at
 	pub look_angle: Vec2,
+
+	/// Checks are we on ground
+	pub on_ground: bool,
 }
 impl Player {
 	/// The code that move the camera
@@ -59,6 +62,7 @@ impl Default for Player {
 			pos: vec3(0.0, 72.0, 0.0),
 			vel: Vec3::ZERO,
 			look_angle: Vec2::ZERO,
+			on_ground: false,
 		}
 	}
 }
