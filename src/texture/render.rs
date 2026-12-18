@@ -3,7 +3,6 @@ use crate::{
 	Player,
 	Texture,
 	World,
-	elapsed,
 };
 use Face::*;
 use macroquad::prelude::*;

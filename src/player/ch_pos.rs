@@ -2,10 +2,17 @@
 mod aabb;
 
 use crate::{
-	DEBUG, Player, world::World,
+	DEBUG,
+	Player,
+	world::World,
+	CHUNK_X,
+	CHUNK_Z,
 };
 
-use macroquad::prelude::*;
+use macroquad::{
+	prelude::*,
+	rand
+};
 
 const DRAG: Vec3 = vec3(0.91, 0.98, 0.91);
 const GRAVITY: Vec3 = vec3(0.0, -0.08, 0.0);
@@ -53,5 +60,15 @@ impl Player {
 
 		let gravity = if DEBUG { Vec3::ZERO } else { GRAVITY };
 		(forward * f + right * r).normalize_or_zero() * 0.1 + gravity + up
+	}
+
+	/// Handle the `r` key
+	pub fn r_key_hand(&mut self) {
+		if !is_key_down(KeyCode::R) { return; }
+		self.pos = vec3(
+			rand::gen_range(CHUNK_X.start * 16, CHUNK_X.end * 16) as f32,
+			72.0,
+			rand::gen_range(CHUNK_Z.start * 16, CHUNK_Z.end * 16) as f32
+		)
 	}
 }

@@ -34,8 +34,8 @@
 
 - [x] WASD key use for movement
 - [x] Space key for jumping
-- [ ] Holding down R causes the player to respawn in a random X and Z coordinate at Y=74 every game tick
-- [ ] If the player falls into the void, they fall indefinitely (in this, it will be until they hit the i32 limit) until they press R
+- [x] Holding down R causes the player to respawn in a random X and Z coordinate at Y=74 every game tick
+- [x] If the player falls into the void, they fall indefinitely until they press R
 
 ### General
 

@@ -22,7 +22,11 @@ use enigo::{
 	Mouse,
 	Settings
 };
-use macroquad::prelude::*;
+use macroquad::{
+	miniquad::date::now,
+	prelude::*,
+	rand::srand
+};
 use std::{
 	error::Error,
 	time::{
@@ -34,6 +38,9 @@ use std::{
 
 const TPS: f32 = 20.0;
 const DEBUG: bool = false;
+const CHUNK_X: Range<i32> = -8..7;
+const CHUNK_Y: Range<i32> = 0..4;
+const CHUNK_Z: Range<i32> = -8..7;
 
 /// Finds how long it took to run a piece of code
 #[allow(unused_macros)]
@@ -86,12 +93,11 @@ async fn main() -> Result<(), Box<dyn Error>> {
 	let mut running: bool = false;
 	info!("Game var init");
 
+	srand(now() as u64);
+	info!("srand done");
+
 	macroquad::texture::build_textures_atlas();
 	info!("Atlas init");
-
-	const CHUNK_X: Range<i32> = -8..7;
-	const CHUNK_Y: Range<i32> = 0..4;
-	const CHUNK_Z: Range<i32> = -8..7;
 
 	for (z, y, x) in (CHUNK_Z).flat_map(|z: i32| {
 		(CHUNK_Y).flat_map(move |y: i32| {
@@ -163,4 +169,5 @@ async fn main() -> Result<(), Box<dyn Error>> {
 /// * `world` - the world where we're interacting
 fn game_tick(player: &mut Player, world: &World) {
 	player.move_player(world);
+	player.r_key_hand();
 }
