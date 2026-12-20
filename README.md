@@ -20,6 +20,7 @@ None
 ## Inconsistancy
 
 * Block "Rock" -> "Cobblestone"
+* Do not have the caves because it'll be remove in the next update
 
 ## Will Fix
 

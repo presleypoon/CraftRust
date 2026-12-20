@@ -1,6 +1,24 @@
-use crate::texture::{Texture, render::build_chunk};
-use macroquad::prelude::*;
-use std::collections::HashMap;
+use crate::{
+	CHUNK_X,
+	CHUNK_Y,
+	CHUNK_Z,
+	texture::{
+		Texture,
+		render::build_chunk,
+	},
+};
+
+use macroquad::{
+	prelude::*,
+};
+use std::{
+	collections::HashMap,
+	fmt::{
+		Debug,
+		Formatter,
+		Result,
+	},
+};
 
 /// Stores different block types
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -41,13 +59,60 @@ impl Chunk {
 		self.data[coord.z as usize][coord.y as usize][coord.x as usize]
 	}
 }
+impl Debug for Chunk {
+	fn fmt(&self, f: &mut Formatter<'_>) -> Result {
+		f.debug_struct("Chunk")
+			.field("data", &self.data)
+			.finish()
+	}
+}
+impl PartialEq for Chunk {
+	fn eq(&self, other: &Self) -> bool {
+		self.data == other.data
+	}
+
+	fn ne(&self, other: &Self) -> bool {
+		self.data != other.data
+	}
+}
+impl Eq for Chunk { }
 
 /// Stores everything about the world
+#[derive(Debug, Default, PartialEq, Eq)]
 pub struct World {
 	/// The blocks we have
 	pub data: HashMap<IVec3, Chunk>,
 }
 impl World {
+	/// Returns a new [World]
+	///
+	/// # Returns
+	///
+	/// The new self
+	pub fn new(textures: &Texture) -> Self {
+		let mut ret = World {
+			data: HashMap::new(),
+		};
+
+		for z in CHUNK_Z {
+			for y in CHUNK_Y {
+				for x in CHUNK_X {
+					ret.new_chunk(
+						ivec3(x, y, z),
+						if y == 3 {
+							ChunkType::OnGround
+						} else {
+							ChunkType::BelowGround
+						},
+						textures,
+					);
+				}
+			}
+		}
+
+		ret
+	}
+
 	/// Add a new chunk to self
 	///
 	/// # Arguments
@@ -55,15 +120,26 @@ impl World {
 	/// * `coord` - the coordinate of the new chunk
 	/// * `texture` - the texture that the chunk uses
 	/// * `chunk_type` - the type of the chunk we're generating
-	pub fn new_chunk(&mut self, coord: IVec3, textures: &Texture, chunk_type: ChunkType) {
+	fn new_chunk(&mut self, coord: IVec3, chunk_type: ChunkType, textures: &Texture) {
 		let data: Box<[[[Block; 16]; 16]; 16]> = match chunk_type {
-			ChunkType::OnGround => Box::new(gen_on_ground()),
+			ChunkType::OnGround => Box::new( {
+				let mut data: [[[Block; 16]; 16]; 16] = [[[Block::Cobblestone; 16]; 16]; 16];
+				for data_z in &mut data {
+					data_z[0] = [Block::Grass; 16];
+				}
+				data
+			} ),
 			ChunkType::BelowGround => Box::new([[[Block::Cobblestone; 16]; 16]; 16]),
 		};
-
 		let meshes: Vec<Mesh> = build_chunk(&data, coord, textures);
 
-		self.data.insert(coord, Chunk { data, meshes });
+		self.data.insert(
+			coord,
+			Chunk {
+				data,
+				meshes,
+			}
+		);
 	}
 
 	/// Get block from a coordinate
@@ -74,46 +150,19 @@ impl World {
 	///
 	/// # Returns
 	///
-	/// Ok(Block) if that exist, else Err(Box<dyn Error>)
-	pub fn get_block(&self, coord: IVec3) -> Block {
-		self.data
-			.get( &ivec3(
-					coord.x / 16,
-					coord.y / 16,
-					coord.z / 16,
-			) )
-			.unwrap_or(
-				&Chunk { data: Box::new([[[Block::Air; 16]; 16]; 16]), meshes: Vec::new() }
-			)
-			.get_block( ivec3(
-					coord.x.rem_euclid(16),
-					coord.y.rem_euclid(16),
-					coord.z.rem_euclid(16),
-			) )
-	}
-}
-
-/// Return on ground type's default block
-///
-/// # Returns
-///
-/// The default blocks
-fn gen_on_ground() -> [[[Block; 16]; 16]; 16] {
-	let mut data: [[[Block; 16]; 16]; 16] = [[[Block::Cobblestone; 16]; 16]; 16];
-	for data_z in &mut data {
-		data_z[0] = [Block::Grass; 16];
-	}
-	data
-}
-impl Default for World {
-	/// Returns a default [World]
-	///
-	/// # Returns
-	///
-	/// The default self
-	fn default() -> Self {
-		World {
-			data: HashMap::new(),
-		}
+	/// If it exist, just then it is in the one is &self, but if it don't exist, it'll default to Air
+	pub fn safe_get_block(&self, coord: IVec3) -> Block {
+		self
+			.data
+			.get(&ivec3(coord.x / 16, coord.y / 16, coord.z / 16))
+			.unwrap_or(&Chunk {
+				data: Box::new([[[Block::Air; 16]; 16]; 16]),
+				meshes: Vec::new(),
+			})
+			.get_block(ivec3(
+				coord.x.rem_euclid(16),
+				coord.y.rem_euclid(16),
+				coord.z.rem_euclid(16),
+			))
 	}
 }

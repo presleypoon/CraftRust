@@ -1,10 +1,12 @@
 use crate::{
-	DEBUG, Player, world::{Block, World},
+	DEBUG, Player,
+	world::{Block, World},
 };
 
 use macroquad::prelude::*;
 
 /// Holds the coordinate of the smallest corner (x, y and z) and the largest corner
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Aabb {
 	/// The coordinate of the smallest corner
 	min: Vec3,
@@ -36,10 +38,10 @@ impl Aabb {
 	/// `true` if no blocks is in the AABB, `false` if there's any
 	fn is_in_air(&self, world: &World) -> bool {
 		const EPS: f32 = 1.0 / 128.0;
-		for x_i in self.min.x.floor() as i32 ..= (self.max.x - EPS).floor() as i32 {
-			for y_i in self.min.y.floor() as i32 ..= (self.max.y - EPS).floor() as i32 {
-				for z_i in self.min.z.floor() as i32 ..= (self.max.z - EPS).floor() as i32 {
-					if world.get_block(ivec3(x_i, y_i, z_i)) != Block::Air {
+		for x_i in self.min.x.floor() as i32..=(self.max.x - EPS).floor() as i32 {
+			for y_i in self.min.y.floor() as i32..=(self.max.y - EPS).floor() as i32 {
+				for z_i in self.min.z.floor() as i32..=(self.max.z - EPS).floor() as i32 {
+					if world.safe_get_block(ivec3(x_i, y_i, z_i)) != Block::Air {
 						return false;
 					}
 				}
@@ -71,7 +73,9 @@ impl Player {
 		let debug_y = if DEBUG {
 			(is_key_down(KeyCode::Space) as i32 - is_key_down(KeyCode::LeftShift) as i32) as f32
 				* DEBUG_VER_SPEED
-		} else { 0.0 };
+		} else {
+			0.0
+		};
 
 		let mut remaining: Vec3 = self.vel.clone();
 		self.vel.y += debug_y;
@@ -94,13 +98,8 @@ impl Player {
 					(self.pos.x / STEP_SIZE).floor()
 				} else {
 					(self.pos.x / STEP_SIZE).ceil()
-				}
-					* STEP_SIZE
-					+ if step > 0.0 {
-						-0.3
-					} else {
-						0.3
-					};
+				} * STEP_SIZE
+					+ if step > 0.0 { -0.3 } else { 0.3 };
 
 				self.vel.x = 0.0;
 				break;
@@ -128,13 +127,8 @@ impl Player {
 					(self.pos.y / STEP_SIZE).floor()
 				} else {
 					(self.pos.y / STEP_SIZE).ceil()
-				}
-					* STEP_SIZE
-					+ if step > 0.0 {
-						-1.8
-					} else {
-						0.0
-					};
+				} * STEP_SIZE
+					+ if step > 0.0 { -1.8 } else { 0.0 };
 
 				self.vel.y = 0.0;
 				break;
@@ -161,13 +155,8 @@ impl Player {
 					(self.pos.z / STEP_SIZE).floor()
 				} else {
 					(self.pos.z / STEP_SIZE).ceil()
-				}
-					* STEP_SIZE
-					+ if step > 0.0 {
-						-0.3
-					} else {
-						0.3
-					};
+				} * STEP_SIZE
+					+ if step > 0.0 { -0.3 } else { 0.3 };
 
 				self.vel.z = 0.0;
 				break;

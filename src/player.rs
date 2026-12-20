@@ -10,6 +10,7 @@ use enigo::{
 };
 
 /// Stores everything player-related
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Player {
 	/// The position of the player
 	pub pos: Vec3,
@@ -45,8 +46,7 @@ impl Player {
 		self.look_angle.x = (self.look_angle.x + 180.0) % 360.0 - 180.0;
 		self.look_angle.y = self.look_angle.y.clamp(-90.0, 90.0);
 
-		enigo
-			.move_mouse(centre_x as i32, centre_y as i32, Coordinate::Abs)?;
+		enigo.move_mouse(centre_x as i32, centre_y as i32, Coordinate::Abs)?;
 
 		Ok(())
 	}

@@ -12,15 +12,11 @@
 
 #### Player
 
-- [x] Add collusion
+- [x] Add collision
 - [x] Has a height of 1.7 blocks
 - [x] Move
   
 ### World generation
-
-#### Caves
-
-- [ ] Pass from the uppermost layer of the grass block to the penultimate layer of stone
 
 #### Chunks
 
@@ -42,6 +38,18 @@
 #### Light
 
 - [ ] The lighting engine in Classic and pre-Classic was simple, with only 2 light levels, bright and dark
-- [ ] "Sunlight" is emitted by the top edge of the map and hits any block that is under it, regardless of distance It passes through transparent locks to light blocks underneath
+- [ ] "Sunlight" is emitted by the top edge of the map and hits any block that is under it, regardless of distance It passes through transparent blocks to light blocks underneath
 - [ ] Blocks that do not receive light are in a dim shadow that remains at the same level of brightness no matter how far they are from a light source
 - [ ] Blocks which are darkened also have a layer of thick, black fog applied to them, appearing darker when looked at from further distances This caused weird visual quirks
+
+### Other maintaining stuff
+
+#### `p\c\aabb.rs`
+
+- [ ] Rewrite `calc_player_pos` following DRY
+- [ ] Fix the offset bug
+
+#### `t\render.rs`
+
+- [ ] Rewrite `build_chunk` breaking the main for loop down
+- [ ] Rewrite the horrendous if statement in `build`

@@ -88,8 +88,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
 	info!("Enigo init");
 
 	let mut player: Player = Player::default();
-	let mut world: World = World::default();
 	let textures: Texture = Texture::new().await?;
+	let mut world: World = World::new(&textures);
 	let mut running: bool = false;
 	info!("Game var init");
 
@@ -98,23 +98,6 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
 	macroquad::texture::build_textures_atlas();
 	info!("Atlas init");
-
-	for (z, y, x) in (CHUNK_Z).flat_map(|z: i32| {
-		(CHUNK_Y).flat_map(move |y: i32| {
-			(CHUNK_X).map(move |x: i32| -> (i32, i32, i32) { (z, y, x) })
-		})
-	}) {
-		world.new_chunk(
-			ivec3(x, y, z),
-			&textures,
-			if y == 3 {
-				ChunkType::OnGround
-			} else {
-				ChunkType::BelowGround
-			},
-		);
-	}
-	info!("Chunk init");
 
 	set_cursor_grab(true);
 	show_mouse(false);

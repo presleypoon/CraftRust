@@ -4,6 +4,7 @@ use macroquad::prelude::*;
 use std::error::Error;
 
 /// Stores all the textures
+#[derive(Clone, Debug, PartialEq)]
 pub struct Texture {
 	/// Stores the grass texture
 	pub grass: GrassTexture,
@@ -48,6 +49,7 @@ impl Texture {
 }
 
 /// Stores the GrassTexture
+#[derive(Clone, Debug, PartialEq)]
 pub struct GrassTexture {
 	/// The top side of the grass
 	top: Texture2D,
