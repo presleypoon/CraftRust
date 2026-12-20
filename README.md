@@ -21,6 +21,7 @@ None
 
 * Block "Rock" -> "Cobblestone"
 * Do not have the caves because it'll be remove in the next update
+* Removed the fog for darker faces if viewed from further away
 
 ## Will Fix
 

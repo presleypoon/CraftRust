@@ -73,12 +73,12 @@ pub fn render(player: &Player, world: &mut World) {
 /// # Returns
 ///
 /// The vertex we just create
-fn create_vertex(pos: Vec3, uv: Vec2) -> Vertex {
+fn create_vertex(pos: Vec3, uv: Vec2, tint: Color) -> Vertex {
 	Vertex {
 		position: pos,
 		uv,
 		normal: vec4(0.0, 1.0, 0.0, 0.0),
-		color: [0xFF, 0xFF, 0xFF, 0xFF],
+		color: tint.into(),
 	}
 }
 
@@ -282,7 +282,6 @@ fn build(
 	vertices: &mut Vec<Vertex>,
 	counter: &mut u16,
 ) {
-	// Look at 2de136f for a more readable version
 	if (
 		if face == Top || face == Down { coord.1 }
 		else if face == Left || face == Right { coord.2 }
@@ -299,6 +298,7 @@ fn build(
 	{
 		return;
 	}
+	const TINT_COLOUR: Color = GRAY;
 	vertices.push(create_vertex(
 		p[
 			match face {
@@ -312,6 +312,10 @@ fn build(
 			Top | Down => vec2(0.0, 0.0),
 			Left | Right => vec2(1.0, 1.0),
 			Front | Back => vec2(0.0, 1.0),
+		},
+		match face {
+			Down => TINT_COLOUR,
+			_ => WHITE,
 		}
 	));
 	vertices.push(create_vertex(
@@ -327,6 +331,10 @@ fn build(
 			Top | Down => vec2(1.0, 0.0),
 			Left | Right => vec2(0.0, 1.0),
 			Front | Back => vec2(0.0, 0.0),
+		},
+		match face {
+			Down => TINT_COLOUR,
+			_ => WHITE,
 		}
 	));
 	vertices.push(create_vertex(
@@ -342,6 +350,10 @@ fn build(
 			Top | Down => vec2(1.0, 1.0),
 			Left | Right => vec2(0.0, 0.0),
 			Front | Back => vec2(1.0, 0.0),
+		},
+		match face {
+			Down => TINT_COLOUR,
+			_ => WHITE,
 		}
 	));
 	vertices.push(create_vertex(
@@ -357,6 +369,10 @@ fn build(
 			Top | Down => vec2(0.0, 1.0),
 			Left | Right => vec2(1.0, 0.0),
 			Front | Back => vec2(1.0, 1.0),
+		},
+		match face {
+			Down => TINT_COLOUR,
+			_ => WHITE,
 		}
 	));
 

@@ -37,10 +37,9 @@
 
 #### Light
 
-- [ ] The lighting engine in Classic and pre-Classic was simple, with only 2 light levels, bright and dark
-- [ ] "Sunlight" is emitted by the top edge of the map and hits any block that is under it, regardless of distance It passes through transparent blocks to light blocks underneath
-- [ ] Blocks that do not receive light are in a dim shadow that remains at the same level of brightness no matter how far they are from a light source
-- [ ] Blocks which are darkened also have a layer of thick, black fog applied to them, appearing darker when looked at from further distances This caused weird visual quirks
+- [x] The lighting engine in Classic and pre-Classic was simple, with only 2 light levels, bright and dark
+- [x] "Sunlight" is emitted by the top edge of the map and hits any block that is under it, regardless of distance It passes through transparent blocks to light blocks underneath
+- [x] Blocks that do not receive light are in a dim shadow that remains at the same level of brightness no matter how far they are from a light source
 
 ### Other maintaining stuff
 
