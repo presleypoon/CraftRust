@@ -1,9 +1,12 @@
 use crate::{
 	Block,
 	Player,
-	Texture,
 	World,
 };
+use super::{
+	Texture,
+};
+
 use Face::*;
 use macroquad::prelude::*;
 

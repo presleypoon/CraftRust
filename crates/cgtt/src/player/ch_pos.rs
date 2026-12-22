@@ -1,9 +1,12 @@
 /// Where the code for the AABB lives
 mod aabb;
 
-use crate::{
-	DEBUG,
+use util::DEBUG;
+
+use super::{
 	Player,
+};
+use crate::{
 	world::World,
 	CHUNK_X,
 	CHUNK_Z,

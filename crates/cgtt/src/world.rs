@@ -70,10 +70,6 @@ impl PartialEq for Chunk {
 	fn eq(&self, other: &Self) -> bool {
 		self.data == other.data
 	}
-
-	fn ne(&self, other: &Self) -> bool {
-		self.data != other.data
-	}
 }
 impl Eq for Chunk { }
 
@@ -154,7 +150,11 @@ impl World {
 	pub fn safe_get_block(&self, coord: IVec3) -> Block {
 		self
 			.data
-			.get(&ivec3(coord.x / 16, coord.y / 16, coord.z / 16))
+			.get( &ivec3(
+					coord.x.div_euclid(16),
+					coord.y.div_euclid(16),
+					coord.z.div_euclid(16)
+				) )
 			.unwrap_or(&Chunk {
 				data: Box::new([[[Block::Air; 16]; 16]; 16]),
 				meshes: Vec::new(),

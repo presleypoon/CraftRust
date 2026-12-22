@@ -15,7 +15,7 @@
 - [x] Add collision
 - [x] Has a height of 1.7 blocks
 - [x] Move
-  
+
 ### World generation
 
 #### Chunks
@@ -41,14 +41,24 @@
 - [x] "Sunlight" is emitted by the top edge of the map and hits any block that is under it, regardless of distance It passes through transparent blocks to light blocks underneath
 - [x] Blocks that do not receive light are in a dim shadow that remains at the same level of brightness no matter how far they are from a light source
 
-### Other maintaining stuff
+### Bugs and improvements
 
-#### `p\c\aabb.rs`
+#### `c\p\c\aabb.rs`
 
-- [ ] Rewrite `calc_player_pos` following DRY
-- [ ] Fix the offset bug
+- [x] Rewrite `calc_player_pos` following DRY
+- [x] Fix the offset bug
 
-#### `t\render.rs`
+#### `c\t\render.rs`
 
 - [ ] Rewrite `build_chunk` breaking the main for loop down
 - [ ] Rewrite the horrendous if statement in `build`
+- [ ] Fix the frame rate
+
+#### All
+
+- [x] Move into a folder called `cave_game_tech_test` and add a match for the future
+- [x] Move s\cave_game_tech_test into `crates\cgtt` at the end
+
+### Before Commit
+
+- [ ] Check all the docs are correct

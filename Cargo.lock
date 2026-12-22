@@ -6,10 +6,13 @@ version = 4
 name = "CraftRust"
 version = "0.0.0-CaveGameTechTest"
 dependencies = [
+ "cave_game_tech_test",
  "chrono",
  "colored",
  "enigo",
+ "include_dir",
  "macroquad",
+ "util",
 ]
 
 [[package]]
@@ -68,6 +71,18 @@ name = "byteorder"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1fd0f2584146f6f2ef48085050886acf353beff7305ebd1ae69500e27c67f64b"
+
+[[package]]
+name = "cave_game_tech_test"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "colored",
+ "enigo",
+ "include_dir",
+ "macroquad",
+ "util",
+]
 
 [[package]]
 name = "cc"
@@ -366,6 +381,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "include_dir"
+version = "0.7.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "923d117408f1e49d914f1a379a309cffe4f18c05cf4e3d12e613a15fc81bd0dd"
+dependencies = [
+ "include_dir_macros",
+]
+
+[[package]]
+name = "include_dir_macros"
+version = "0.7.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7cab85a7ed0bd5f0e76d93846e0147172bed2e2d3f859bcc33a8d9699cad1a75"
+dependencies = [
+ "proc-macro2",
+ "quote",
+]
+
+[[package]]
 name = "js-sys"
 version = "0.3.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -654,6 +688,14 @@ name = "unicode-ident"
 version = "1.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75"
+
+[[package]]
+name = "util"
+version = "1.0.0"
+dependencies = [
+ "colored",
+ "include_dir",
+]
 
 [[package]]
 name = "wasm-bindgen"

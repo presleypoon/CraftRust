@@ -1,7 +1,9 @@
 pub mod render;
 
-use macroquad::prelude::*;
+use util::ASSETS;
+
 use std::error::Error;
+use macroquad::prelude::*;
 
 /// Stores all the textures
 #[derive(Clone, Debug, PartialEq)]
@@ -31,7 +33,11 @@ impl Texture {
 
 		let mut loaded: Vec<Texture2D> = Vec::with_capacity(paths.len());
 		for path in paths {
-			let tex: Texture2D = load_texture(&("assets/textures/".to_string() + path)).await?;
+			let path: String = "cgtt/textures/".to_string() + path;
+			let tex: Texture2D = Texture2D::from_file_with_format(
+				ASSETS.get_file(&path).ok_or("Cannot decode None")?.contents(),
+				Some(ImageFormat::from_path(&path)?),
+			);
 			tex.set_filter(FilterMode::Nearest);
 			loaded.push(tex);
 		}

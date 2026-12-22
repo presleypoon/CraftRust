@@ -1,0 +1,10 @@
+e src\main.rs
+tabnew Cargo.toml
+tabnew .gitignore
+tabnew build.bat
+tabnew README.md
+tabnew TODO.md
+tabnew init.vim
+tabnew cgtt.vim
+tabnew util.vim
+tabnext 1
