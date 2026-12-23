@@ -19,16 +19,6 @@ use util::{
 	info,
 };
 
-use enigo::{
-	Enigo,
-	Mouse,
-	Settings
-};
-use macroquad::{
-	miniquad::date::now,
-	prelude::*,
-	rand::srand
-};
 use std::{
 	error::Error,
 	time::{
@@ -37,12 +27,22 @@ use std::{
 	},
 	ops::Range,
 };
+use enigo::{
+	Enigo,
+	Mouse,
+	Settings
+};
+use macroquad::{
+	prelude::*,
+	miniquad::date::now,
+	rand::srand
+};
 
 const CHUNK_X: Range<i32> = -8..8;
 const CHUNK_Y: Range<i32> = 0..4;
 const CHUNK_Z: Range<i32> = -8..8;
 
-/// The main function of this version
+/// Runs this version of the game
 ///
 /// # Returns
 ///
@@ -115,6 +115,11 @@ pub async fn run() -> Result<(), Box<dyn Error>> {
 	Ok(())
 }
 
+/// Returns the macroquad config for this version
+/// 
+/// # Returns
+/// 
+/// The macroquad config for this version
 pub fn conf() -> Conf {
 	Conf {
 		window_title: "CraftRust: Cave Game Tech Test".to_string(),

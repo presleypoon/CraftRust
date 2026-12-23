@@ -43,22 +43,16 @@
 
 ### Bugs and improvements
 
-#### `c\p\c\aabb.rs`
-
-- [x] Rewrite `calc_player_pos` following DRY
-- [x] Fix the offset bug
-
-#### `c\t\render.rs`
-
-- [ ] Rewrite `build_chunk` breaking the main for loop down
-- [ ] Rewrite the horrendous if statement in `build`
-- [ ] Fix the frame rate
-
-#### All
-
-- [x] Move into a folder called `cave_game_tech_test` and add a match for the future
-- [x] Move s\cave_game_tech_test into `crates\cgtt` at the end
-
 ### Before Commit
 
 - [ ] Check all the docs are correct
+
+## [rd-132211](https://minecraft.wiki/w/Java_Edition_pre-Classic_rd-132211)
+
+_Will add_
+
+## Any time in the future
+
+### `t\render.rs`
+
+- [ ] Fix the frame rate

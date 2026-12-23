@@ -1,5 +1,9 @@
-use util::DEBUG;
+use util::{
+	DEBUG,
+	NO_CLIP,
+};
 
+use self::Ord::*;
 use super::{
 	Player,
 };
@@ -7,7 +11,6 @@ use crate::world::{
 	Block,
 	World
 };
-use self::Ord::*;
 
 use macroquad::prelude::*;
 
@@ -56,6 +59,7 @@ impl Aabb {
 	///
 	/// `true` if no blocks is in the AABB, `false` if there's any
 	fn is_in_air(&self, world: &World) -> bool {
+		if NO_CLIP { return true; }
 		const EPS: f32 = 1.0 / 128.0;
 		for x_i in self.min.x.floor() as i32..=(self.max.x - EPS).floor() as i32 {
 			for y_i in self.min.y.floor() as i32..=(self.max.y - EPS).floor() as i32 {
@@ -87,7 +91,7 @@ impl Player {
 	///
 	/// * `world` - the world to check for collusion
 	fn cal_player_pos(&mut self, world: &World) {
-		const DEBUG_VER_SPEED: f32 = 1.1;
+		const DEBUG_VER_SPEED: f32 = 0.25;
 		let debug_y = if DEBUG {
 			(is_key_down(KeyCode::Space) as i32 - is_key_down(KeyCode::LeftShift) as i32) as f32
 				* DEBUG_VER_SPEED

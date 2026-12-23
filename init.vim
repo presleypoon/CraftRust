@@ -4,6 +4,7 @@ tabnew .gitignore
 tabnew build.bat
 tabnew README.md
 tabnew TODO.md
+tabnew credits.md
 tabnew init.vim
 tabnew cgtt.vim
 tabnew util.vim

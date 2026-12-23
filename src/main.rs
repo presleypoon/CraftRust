@@ -11,24 +11,11 @@ use std::{
 };
 use macroquad::prelude::*;
 
-/// Finds how long it took to run a piece of code
-#[allow(unused_macros)]
-#[macro_export]
-macro_rules! elapsed {
-	($text:expr, $block:block) => {
-		let start = std::time::Instant::now();
-		$block;
-		let duration = start.elapsed();
-		info!("{} took {:?}", $text, duration);
-	};
-}
-
-
 /// Returns the window's config
 ///
 /// # Returns
 ///
-/// The config we have the default for
+/// The config we have the default for for that version of the game
 fn conf() -> Conf {
 	match get_version() {
 		CaveGameTechTest => cgtt_conf(),
@@ -36,10 +23,6 @@ fn conf() -> Conf {
 }
 
 /// The main function out of all of the game, the caller of everything I write
-///
-/// # Returns
-///
-/// `Ok(())` if nothing goes wrong, else `Err(Box<dyn>)`
 #[macroquad::main(conf)]
 async fn main() {
 	let version: Version = get_version();
@@ -59,7 +42,13 @@ enum Version {
 	CaveGameTechTest,
 }
 
+/// Get the current version of the game from flags in the compiler
+///
+/// # Returns
+///
+/// The version of the game we're running
 fn get_version() -> Version {
+	#[allow(clippy::match_single_binding)]
 	match args().collect::<Vec<String>>().get(1) {
 		_ => CaveGameTechTest,
 	}

@@ -1,22 +1,22 @@
+use super::{
+	Texture,
+};
 use crate::{
 	Block,
 	Player,
 	World,
-};
-use super::{
-	Texture,
 };
 
 use Face::*;
 use macroquad::prelude::*;
 
 /// Which face we're rendering
-#[derive(PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Face {
 	/// The top face
 	Top,
 
-	/// The Downtom face
+	/// The down face
 	Down,
 
 	/// The left face
@@ -72,6 +72,7 @@ pub fn render(player: &Player, world: &mut World) {
 ///
 /// * `pos` - the position of the vertex
 /// * `uv` - the texture coordinate
+/// * `tint` - the tint for the darker face
 ///
 /// # Returns
 ///
@@ -112,134 +113,7 @@ pub fn build_chunk(
 	for z in 0..16  {
 		for y in 0..16  {
 			for x in 0..16  {
-				let block: Block = data[z][y][x];
-				if block == Block::Air {
-					continue;
-				}
-
-				for i in 0..4 {
-					if counter[i] > 9990 || indices[i].len() > 4990 {
-						meshes.push(Mesh {
-							vertices: std::mem::take(&mut vertices[i]),
-							indices: std::mem::take(&mut indices[i]),
-							texture: match i {
-								0 => Some(textures.grass.top.clone()),
-								1 => Some(textures.grass.side.clone()),
-								2 => Some(textures.dirt.clone()),
-								3 => Some(textures.cobblestone.clone()),
-								_ => unreachable!(),
-							}
-						});
-
-						counter[i] = 0;
-						indices[i] = Vec::new();
-					}
-				}
-
-				let bx: f32 = x as f32;
-				let by: f32 = 15.0 - y as f32;
-				let bz: f32 = z as f32;
-
-				let p: [Vec3; 8] = [
-					chunk_offset + vec3(bx, by, bz),
-					chunk_offset + vec3(bx + 1.0, by, bz),
-					chunk_offset + vec3(bx + 1.0, by + 1.0, bz),
-					chunk_offset + vec3(bx, by + 1.0, bz),
-					chunk_offset + vec3(bx, by, bz + 1.0),
-					chunk_offset + vec3(bx + 1.0, by, bz + 1.0),
-					chunk_offset + vec3(bx + 1.0, by + 1.0, bz + 1.0),
-					chunk_offset + vec3(bx, by + 1.0, bz + 1.0),
-				];
-
-				let i_top: usize = match block {
-					Block::Grass => 0,
-					Block::Cobblestone => 3,
-					_ => unreachable!(),
-				};
-				build(
-					Top,
-					(x, y, z),
-					p,
-					data,
-					&mut indices[i_top],
-					&mut vertices[i_top],
-					&mut counter[i_top],
-				);
-
-				let i_bottom: usize = match block {
-					Block::Grass => 2,
-					Block::Cobblestone => 3,
-					_ => unreachable!(),
-				};
-				build(
-					Down,
-					(x, y, z),
-					p,
-					data,
-					&mut indices[i_bottom],
-					&mut vertices[i_bottom],
-					&mut counter[i_bottom],
-				);
-
-				let i_left: usize = match block {
-					Block::Grass => 1,
-					Block::Cobblestone => 3,
-					_ => unreachable!(),
-				};
-				build(
-					Left,
-					(x, y, z),
-					p,
-					data,
-					&mut indices[i_left],
-					&mut vertices[i_left],
-					&mut counter[i_left],
-				);
-
-				let i_right: usize = match block {
-					Block::Grass => 1,
-					Block::Cobblestone => 3,
-					_ => unreachable!(),
-				};
-				build(
-					Right,
-					(x, y, z),
-					p,
-					data,
-					&mut indices[i_right],
-					&mut vertices[i_right],
-					&mut counter[i_right],
-				);
-
-				let i_front: usize = match block {
-					Block::Grass => 1,
-					Block::Cobblestone => 3,
-					_ => unreachable!(),
-				};
-				build(
-					Front,
-					(x, y, z),
-					p,
-					data,
-					&mut indices[i_front],
-					&mut vertices[i_front],
-					&mut counter[i_front],
-				);
-
-				let i_back: usize = match block {
-					Block::Grass => 1,
-					Block::Cobblestone => 3,
-					_ => unreachable!(),
-				};
-				build(
-					Back,
-					(x, y, z),
-					p,
-					data,
-					&mut indices[i_back],
-					&mut vertices[i_back],
-					&mut counter[i_back],
-				);
+				build_block(data, (x, y, z), &mut counter, &mut indices, &mut vertices, &mut meshes, textures, chunk_offset);
 			}
 		}
 	}
@@ -263,6 +137,159 @@ pub fn build_chunk(
 	}
 
 	meshes
+}
+
+/// Builds a block
+/// 
+/// # Arguments
+/// 
+/// * `data` - the chunk surrounding our block
+/// * `coord` - the coordinate of the block within the chunk
+/// * `counter` - the counter for `build`
+/// * `indices` - the indicies of the block in the chunk
+/// * `vertices` - the vertices of the block in the chunk
+/// * `meshes` - the mesh that the previous iteration has made
+/// * `textures` - the texture to make the mesh
+/// * `chunk_offset` - the offset because of the chunk
+#[allow(clippy::too_many_arguments)]
+fn build_block(
+	data: &[[[Block; 16]; 16]; 16],
+	coord: (usize, usize, usize),
+	counter: &mut [u16; 4],
+	indices: &mut [Vec<u16>; 4],
+	vertices: &mut [Vec<Vertex>; 4],
+	meshes: &mut Vec<Mesh>,
+	textures: &Texture,
+	chunk_offset: Vec3,
+) {
+	let block: Block = data[coord.2][coord.1][coord.0];
+	if block == Block::Air {
+		return;
+	}
+
+	for i in 0..4 {
+		if counter[i] > 9990 || indices[i].len() > 4990 {
+			meshes.push(Mesh {
+				vertices: std::mem::take(&mut vertices[i]),
+				indices: std::mem::take(&mut indices[i]),
+				texture: match i {
+					0 => Some(textures.grass.top.clone()),
+					1 => Some(textures.grass.side.clone()),
+					2 => Some(textures.dirt.clone()),
+					3 => Some(textures.cobblestone.clone()),
+					_ => unreachable!(),
+				}
+			});
+
+			counter[i] = 0;
+			indices[i] = Vec::new();
+		}
+	}
+
+	let bx: f32 = coord.0 as f32;
+	let by: f32 = 15.0 - coord.1 as f32;
+	let bz: f32 = coord.2 as f32;
+
+	let p: [Vec3; 8] = [
+		chunk_offset + vec3(bx, by, bz),
+		chunk_offset + vec3(bx + 1.0, by, bz),
+		chunk_offset + vec3(bx + 1.0, by + 1.0, bz),
+		chunk_offset + vec3(bx, by + 1.0, bz),
+		chunk_offset + vec3(bx, by, bz + 1.0),
+		chunk_offset + vec3(bx + 1.0, by, bz + 1.0),
+		chunk_offset + vec3(bx + 1.0, by + 1.0, bz + 1.0),
+		chunk_offset + vec3(bx, by + 1.0, bz + 1.0),
+	];
+
+	let i_top: usize = match block {
+		Block::Grass => 0,
+		Block::Cobblestone => 3,
+		_ => unreachable!(),
+	};
+	build(
+		Top,
+		coord,
+		p,
+		data,
+		&mut indices[i_top],
+		&mut vertices[i_top],
+		&mut counter[i_top],
+	);
+
+	let i_bottom: usize = match block {
+		Block::Grass => 2,
+		Block::Cobblestone => 3,
+		_ => unreachable!(),
+	};
+	build(
+		Down,
+		coord,
+		p,
+		data,
+		&mut indices[i_bottom],
+		&mut vertices[i_bottom],
+		&mut counter[i_bottom],
+	);
+
+	let i_left: usize = match block {
+		Block::Grass => 1,
+		Block::Cobblestone => 3,
+		_ => unreachable!(),
+	};
+	build(
+		Left,
+		coord,
+		p,
+		data,
+		&mut indices[i_left],
+		&mut vertices[i_left],
+		&mut counter[i_left],
+	);
+
+	let i_right: usize = match block {
+		Block::Grass => 1,
+		Block::Cobblestone => 3,
+		_ => unreachable!(),
+	};
+	build(
+		Right,
+		coord,
+		p,
+		data,
+		&mut indices[i_right],
+		&mut vertices[i_right],
+		&mut counter[i_right],
+	);
+
+	let i_front: usize = match block {
+		Block::Grass => 1,
+		Block::Cobblestone => 3,
+		_ => unreachable!(),
+	};
+	build(
+		Front,
+		coord,
+		p,
+		data,
+		&mut indices[i_front],
+		&mut vertices[i_front],
+		&mut counter[i_front],
+	);
+
+	let i_back: usize = match block {
+		Block::Grass => 1,
+		Block::Cobblestone => 3,
+		_ => unreachable!(),
+	};
+	build(
+		Back,
+		coord,
+		p,
+		data,
+		&mut indices[i_back],
+		&mut vertices[i_back],
+		&mut counter[i_back],
+	);
 }
 
 /// Builds the texture

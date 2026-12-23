@@ -1,13 +1,13 @@
 /// Where the code for changing the position of the player lives
 mod ch_pos;
 
-use macroquad::prelude::*;
 use std::error::Error;
 use enigo::{
 	Coordinate,
 	Enigo,
 	Mouse,
 };
+use macroquad::prelude::*;
 
 /// Stores everything player-related
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -44,7 +44,7 @@ impl Player {
 		mouse_rel_pos *= vec2(0.25, 0.25);
 		self.look_angle += mouse_rel_pos;
 		self.look_angle.x = (self.look_angle.x + 180.0) % 360.0 - 180.0;
-		self.look_angle.y = self.look_angle.y.clamp(-89.9999999999999999, 89.9999999999999);
+		self.look_angle.y = self.look_angle.y.clamp(-89.99, 89.99);
 
 		enigo.move_mouse(centre_x as i32, centre_y as i32, Coordinate::Abs)?;
 
@@ -52,11 +52,6 @@ impl Player {
 	}
 }
 impl Default for Player {
-	/// Create a default [Player]
-	///
-	/// # Returns
-	///
-	/// The default self
 	fn default() -> Self {
 		Player {
 			pos: vec3(0.0, 72.0, 0.0),

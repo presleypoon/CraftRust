@@ -8,9 +8,6 @@ use crate::{
 	},
 };
 
-use macroquad::{
-	prelude::*,
-};
 use std::{
 	collections::HashMap,
 	fmt::{
@@ -19,6 +16,7 @@ use std::{
 		Result,
 	},
 };
+use macroquad::prelude::*;
 
 /// Stores different block types
 #[derive(Clone, Copy, PartialEq, Debug)]

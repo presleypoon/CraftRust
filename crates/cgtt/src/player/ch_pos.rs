@@ -17,7 +17,10 @@ use macroquad::{
 	rand
 };
 
+/// The drag for the player
 const DRAG: Vec3 = vec3(0.91, 0.98, 0.91);
+
+/// The gravity for the player when not in DEBUG
 const GRAVITY: Vec3 = vec3(0.0, -0.08, 0.0);
 
 impl Player {
@@ -38,8 +41,7 @@ impl Player {
 		self.vel *= DRAG;
 	}
 
-	/// Find the acceleration as Vec3 for the player using the angle we're looking from and key
-	/// presses
+	/// Find the acceleration as Vec3 for the player using the angle we're looking from and key presses
 	///
 	/// # Returns
 	///

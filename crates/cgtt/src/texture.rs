@@ -1,3 +1,4 @@
+/// Where the code for rendering lives
 pub mod render;
 
 use util::ASSETS;
@@ -44,7 +45,7 @@ impl Texture {
 
 		let [grass_top, grass_side, dirt, cobblestone]: [Texture2D; 4] = loaded
 			.try_into()
-			.map_err(|_| "Failed to unpack loaded texture")?;
+			.map_err(|_| -> &str { "Failed to unpack loaded texture" })?;
 
 		Ok( Self {
 			grass: GrassTexture::new(grass_top, grass_side),
