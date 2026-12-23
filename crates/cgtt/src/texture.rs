@@ -3,8 +3,8 @@ pub mod render;
 
 use util::ASSETS;
 
-use std::error::Error;
 use macroquad::prelude::*;
+use std::error::Error;
 
 /// Stores all the textures
 #[derive(Clone, Debug, PartialEq)]
@@ -16,7 +16,7 @@ pub struct Texture {
 	pub dirt: Texture2D,
 
 	/// Stores the cobblestone texture
-	pub cobblestone: Texture2D,
+	pub stone: Texture2D,
 }
 impl Texture {
 	/// Create a new set of textures
@@ -29,14 +29,17 @@ impl Texture {
 			"blocks/grass_top.png",
 			"blocks/grass_side.png",
 			"blocks/dirt.png",
-			"blocks/cobblestone.png",
+			"blocks/stone.png",
 		];
 
 		let mut loaded: Vec<Texture2D> = Vec::with_capacity(paths.len());
 		for path in paths {
 			let path: String = "cgtt/textures/".to_string() + path;
 			let tex: Texture2D = Texture2D::from_file_with_format(
-				ASSETS.get_file(&path).ok_or("Cannot decode None")?.contents(),
+				ASSETS
+					.get_file(&path)
+					.ok_or("Cannot decode None")?
+					.contents(),
 				Some(ImageFormat::from_path(&path)?),
 			);
 			tex.set_filter(FilterMode::Nearest);
@@ -47,11 +50,11 @@ impl Texture {
 			.try_into()
 			.map_err(|_| -> &str { "Failed to unpack loaded texture" })?;
 
-		Ok( Self {
+		Ok(Self {
 			grass: GrassTexture::new(grass_top, grass_side),
 			dirt,
-			cobblestone,
-		} )
+			stone: cobblestone,
+		})
 	}
 }
 
@@ -71,9 +74,6 @@ impl GrassTexture {
 	///
 	/// The new self
 	fn new(top: Texture2D, side: Texture2D) -> Self {
-		Self {
-			top,
-			side,
-		}
+		Self { top, side }
 	}
 }

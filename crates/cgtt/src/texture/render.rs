@@ -1,11 +1,5 @@
-use super::{
-	Texture,
-};
-use crate::{
-	Block,
-	Player,
-	World,
-};
+use super::Texture;
+use crate::{Block, Player, World};
 
 use Face::*;
 use macroquad::prelude::*;
@@ -97,23 +91,32 @@ fn create_vertex(pos: Vec3, uv: Vec2, tint: Color) -> Vertex {
 /// # Returns
 ///
 /// A vector of Mesh for that chunk
-pub fn build_chunk(
-	data: &[[[Block; 16]; 16]; 16],
-	coord: IVec3,
-	textures: &Texture,
-) -> Vec<Mesh> {
+pub fn build_chunk(data: &[[[Block; 16]; 16]; 16], coord: IVec3, textures: &Texture) -> Vec<Mesh> {
 	let mut meshes: Vec<Mesh> = Vec::new();
 
 	let mut vertices: [Vec<Vertex>; 4] = [const { Vec::new() }; 4];
 	let mut indices: [Vec<u16>; 4] = [const { Vec::new() }; 4];
 	let mut counter: [u16; 4] = [0; 4];
 
-	let chunk_offset: Vec3 = vec3(coord.x as f32 * 16.0, coord.y as f32 * 16.0, coord.z as f32 * 16.0);
+	let chunk_offset: Vec3 = vec3(
+		coord.x as f32 * 16.0,
+		coord.y as f32 * 16.0,
+		coord.z as f32 * 16.0,
+	);
 
-	for z in 0..16  {
-		for y in 0..16  {
-			for x in 0..16  {
-				build_block(data, (x, y, z), &mut counter, &mut indices, &mut vertices, &mut meshes, textures, chunk_offset);
+	for z in 0..16 {
+		for y in 0..16 {
+			for x in 0..16 {
+				build_block(
+					data,
+					(x, y, z),
+					&mut counter,
+					&mut indices,
+					&mut vertices,
+					&mut meshes,
+					textures,
+					chunk_offset,
+				);
 			}
 		}
 	}
@@ -124,7 +127,7 @@ pub fn build_chunk(
 				0 => Some(textures.grass.top.clone()),
 				1 => Some(textures.grass.side.clone()),
 				2 => Some(textures.dirt.clone()),
-				3 => Some(textures.cobblestone.clone()),
+				3 => Some(textures.stone.clone()),
 				_ => None,
 			};
 
@@ -140,9 +143,9 @@ pub fn build_chunk(
 }
 
 /// Builds a block
-/// 
+///
 /// # Arguments
-/// 
+///
 /// * `data` - the chunk surrounding our block
 /// * `coord` - the coordinate of the block within the chunk
 /// * `counter` - the counter for `build`
@@ -176,9 +179,9 @@ fn build_block(
 					0 => Some(textures.grass.top.clone()),
 					1 => Some(textures.grass.side.clone()),
 					2 => Some(textures.dirt.clone()),
-					3 => Some(textures.cobblestone.clone()),
+					3 => Some(textures.stone.clone()),
 					_ => unreachable!(),
-				}
+				},
 			});
 
 			counter[i] = 0;
@@ -203,7 +206,7 @@ fn build_block(
 
 	let i_top: usize = match block {
 		Block::Grass => 0,
-		Block::Cobblestone => 3,
+		Block::Stone => 3,
 		_ => unreachable!(),
 	};
 	build(
@@ -218,7 +221,7 @@ fn build_block(
 
 	let i_bottom: usize = match block {
 		Block::Grass => 2,
-		Block::Cobblestone => 3,
+		Block::Stone => 3,
 		_ => unreachable!(),
 	};
 	build(
@@ -233,7 +236,7 @@ fn build_block(
 
 	let i_left: usize = match block {
 		Block::Grass => 1,
-		Block::Cobblestone => 3,
+		Block::Stone => 3,
 		_ => unreachable!(),
 	};
 	build(
@@ -248,7 +251,7 @@ fn build_block(
 
 	let i_right: usize = match block {
 		Block::Grass => 1,
-		Block::Cobblestone => 3,
+		Block::Stone => 3,
 		_ => unreachable!(),
 	};
 	build(
@@ -263,7 +266,7 @@ fn build_block(
 
 	let i_front: usize = match block {
 		Block::Grass => 1,
-		Block::Cobblestone => 3,
+		Block::Stone => 3,
 		_ => unreachable!(),
 	};
 	build(
@@ -278,7 +281,7 @@ fn build_block(
 
 	let i_back: usize = match block {
 		Block::Grass => 1,
-		Block::Cobblestone => 3,
+		Block::Stone => 3,
 		_ => unreachable!(),
 	};
 	build(
@@ -312,32 +315,31 @@ fn build(
 	vertices: &mut Vec<Vertex>,
 	counter: &mut u16,
 ) {
-	if (
-		if face == Top || face == Down { coord.1 }
-		else if face == Left || face == Right { coord.2 }
-		else { coord.0 }
-	) != (
-		if face == Top || face == Left || face == Front { 0 }
-		else { 15 }
-	) &&
-		data
-			[coord.2 + (face == Right) as usize - (face == Left) as usize]
-			[coord.1 + (face == Down) as usize - (face == Top) as usize]
-			[coord.0 + (face == Back) as usize - (face == Front) as usize]
-				!= Block::Air
+	if (if face == Top || face == Down {
+		coord.1
+	} else if face == Left || face == Right {
+		coord.2
+	} else {
+		coord.0
+	}) != (if face == Top || face == Left || face == Front {
+		0
+	} else {
+		15
+	}) && data[coord.2 + (face == Right) as usize - (face == Left) as usize]
+		[coord.1 + (face == Down) as usize - (face == Top) as usize]
+		[coord.0 + (face == Back) as usize - (face == Front) as usize]
+		!= Block::Air
 	{
 		return;
 	}
 	const TINT_COLOUR: Color = GRAY;
 	vertices.push(create_vertex(
-		p[
-			match face {
-				Down | Left | Front => 0,
-				Back => 1,
-				Top => 3,
-				Right => 4,
-			}
-		],
+		p[match face {
+			Down | Left | Front => 0,
+			Back => 1,
+			Top => 3,
+			Right => 4,
+		}],
 		match face {
 			Top | Down => vec2(0.0, 0.0),
 			Left | Right => vec2(1.0, 1.0),
@@ -346,17 +348,15 @@ fn build(
 		match face {
 			Down => TINT_COLOUR,
 			_ => WHITE,
-		}
+		},
 	));
 	vertices.push(create_vertex(
-		p[
-			match face {
-				Down | Left => 1,
-				Top | Back => 2,
-				Front => 3,
-				Right => 5,
-			}
-		],
+		p[match face {
+			Down | Left => 1,
+			Top | Back => 2,
+			Front => 3,
+			Right => 5,
+		}],
 		match face {
 			Top | Down => vec2(1.0, 0.0),
 			Left | Right => vec2(0.0, 1.0),
@@ -365,17 +365,15 @@ fn build(
 		match face {
 			Down => TINT_COLOUR,
 			_ => WHITE,
-		}
+		},
 	));
 	vertices.push(create_vertex(
-		p[
-			match face {
-				Left => 2,
-				Down => 5,
-				Top | Right | Back => 6,
-				Front => 7,
-			}
-		],
+		p[match face {
+			Left => 2,
+			Down => 5,
+			Top | Right | Back => 6,
+			Front => 7,
+		}],
 		match face {
 			Top | Down => vec2(1.0, 1.0),
 			Left | Right => vec2(0.0, 0.0),
@@ -384,17 +382,15 @@ fn build(
 		match face {
 			Down => TINT_COLOUR,
 			_ => WHITE,
-		}
+		},
 	));
 	vertices.push(create_vertex(
-		p[
-			match face {
-				Left => 3,
-				Down | Front => 4,
-				Back => 5,
-				Top | Right => 7,
-			}
-		],
+		p[match face {
+			Left => 3,
+			Down | Front => 4,
+			Back => 5,
+			Top | Right => 7,
+		}],
 		match face {
 			Top | Down => vec2(0.0, 1.0),
 			Left | Right => vec2(1.0, 0.0),
@@ -403,7 +399,7 @@ fn build(
 		match face {
 			Down => TINT_COLOUR,
 			_ => WHITE,
-		}
+		},
 	));
 
 	indices.extend_from_slice(&[

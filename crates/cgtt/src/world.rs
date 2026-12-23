@@ -1,29 +1,20 @@
 use crate::{
-	CHUNK_X,
-	CHUNK_Y,
-	CHUNK_Z,
-	texture::{
-		Texture,
-		render::build_chunk,
-	},
+	CHUNK_X, CHUNK_Y, CHUNK_Z,
+	texture::{Texture, render::build_chunk},
 };
 
+use macroquad::prelude::*;
 use std::{
 	collections::HashMap,
-	fmt::{
-		Debug,
-		Formatter,
-		Result,
-	},
+	fmt::{Debug, Formatter, Result},
 };
-use macroquad::prelude::*;
 
 /// Stores different block types
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Block {
 	Air,
 	Grass,
-	Cobblestone,
+	Stone,
 }
 
 /// Stores which type of chunk we have
@@ -59,9 +50,7 @@ impl Chunk {
 }
 impl Debug for Chunk {
 	fn fmt(&self, f: &mut Formatter<'_>) -> Result {
-		f.debug_struct("Chunk")
-			.field("data", &self.data)
-			.finish()
+		f.debug_struct("Chunk").field("data", &self.data).finish()
 	}
 }
 impl PartialEq for Chunk {
@@ -69,7 +58,7 @@ impl PartialEq for Chunk {
 		self.data == other.data
 	}
 }
-impl Eq for Chunk { }
+impl Eq for Chunk {}
 
 /// Stores everything about the world
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -116,24 +105,18 @@ impl World {
 	/// * `chunk_type` - the type of the chunk we're generating
 	fn new_chunk(&mut self, coord: IVec3, chunk_type: ChunkType, textures: &Texture) {
 		let data: Box<[[[Block; 16]; 16]; 16]> = match chunk_type {
-			ChunkType::OnGround => Box::new( {
-				let mut data: [[[Block; 16]; 16]; 16] = [[[Block::Cobblestone; 16]; 16]; 16];
+			ChunkType::OnGround => Box::new({
+				let mut data: [[[Block; 16]; 16]; 16] = [[[Block::Stone; 16]; 16]; 16];
 				for data_z in &mut data {
 					data_z[0] = [Block::Grass; 16];
 				}
 				data
-			} ),
-			ChunkType::BelowGround => Box::new([[[Block::Cobblestone; 16]; 16]; 16]),
+			}),
+			ChunkType::BelowGround => Box::new([[[Block::Stone; 16]; 16]; 16]),
 		};
 		let meshes: Vec<Mesh> = build_chunk(&data, coord, textures);
 
-		self.data.insert(
-			coord,
-			Chunk {
-				data,
-				meshes,
-			}
-		);
+		self.data.insert(coord, Chunk { data, meshes });
 	}
 
 	/// Get block from a coordinate
@@ -148,11 +131,11 @@ impl World {
 	pub fn safe_get_block(&self, coord: IVec3) -> Block {
 		self
 			.data
-			.get( &ivec3(
-					coord.x.div_euclid(16),
-					coord.y.div_euclid(16),
-					coord.z.div_euclid(16)
-				) )
+			.get(&ivec3(
+				coord.x.div_euclid(16),
+				coord.y.div_euclid(16),
+				coord.z.div_euclid(16),
+			))
 			.unwrap_or(&Chunk {
 				data: Box::new([[[Block::Air; 16]; 16]; 16]),
 				meshes: Vec::new(),
