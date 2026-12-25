@@ -1,0 +1,13 @@
+[package]
+name = "rd_132211"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+util = { path = "../util" }
+
+macroquad = "0.4.16"
+enigo = "0.6.1"
+colored = "3.1.1"
+include_dir = "0.7.4"
+chrono = "0.4.46"

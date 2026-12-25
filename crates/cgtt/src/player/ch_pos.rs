@@ -3,9 +3,7 @@ mod aabb;
 
 use util::DEBUG;
 
-use super::{
-	Player,
-};
+use super::Player;
 use crate::{
 	world::World,
 	CHUNK_X,
@@ -14,7 +12,7 @@ use crate::{
 
 use macroquad::{
 	prelude::*,
-	rand
+	rand,
 };
 
 /// The drag for the player

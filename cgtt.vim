@@ -1,9 +1,10 @@
-tablast
-tabnew crates\cgtt\src\lib.rs
-tabnew crates\cgtt\src\player.rs
-tabnew crates\cgtt\src\player\ch_pos.rs
-tabnew crates\cgtt\src\player\ch_pos\aabb.rs
-tabnew crates\cgtt\src\texture.rs
-tabnew crates\cgtt\src\texture\render.rs
-tabnew crates\cgtt\src\world.rs
-tabnew crates\cgtt\Cargo.toml
+cd crates\cgtt
+e src\lib.rs
+tabnew src\player.rs
+tabnew src\player\ch_pos.rs
+tabnew src\player\ch_pos\aabb.rs
+tabnew src\texture.rs
+tabnew src\texture\render.rs
+tabnew src\world.rs
+tabnew Cargo.toml
+tabnew ..\..\cgtt.vim

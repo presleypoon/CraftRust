@@ -66,7 +66,6 @@
 - [ ] Level generation was redesigned from the irregular terrain shown in [Cave Game Tech Test](https://minecraft.wiki/w/Cave_game_tech_test) to produce a completely flat world, similar to a modern superflat world
 - [ ] Terrain generates from Y=0 to Y=43
 - [ ] Space below Y=0 is empty
-- [ ] Rename "Cobblestone" to Stone (like the real game in this version)
 - [ ] Top layer at Y=43 consists of grass blocks, while all lower terrain consists of cobblestone.
 
 ##### Non-mob entities
@@ -74,14 +73,6 @@
 ###### Player
 
 - [ ] Increased hitbox height to 1.8 blocks tall
-
-### Removals
-
-#### World Generation
-
-##### Cave
-
-- [ ] No longer generate
 
 ## [rd-132328](https://minecraft.wiki/w/Java_Edition_pre-Classic_rd-132328)
 
@@ -131,7 +122,7 @@
 - [ ] Crosshair (+)
 	- [ ] In this version, it was very thin
 - [ ] Block placed using the number keys 1 to 4
-	- [ ] The currently selecte building block now displays in the top-right corner of the screen
+	- [ ] The currently selected building block now displays in the top-right corner of the screen
 - [ ] Presses `G` to spawns mobs
 
 ##### General
@@ -146,7 +137,7 @@
 ##### Grass Block
 
 - [ ] Grass blocks become dirt over time when they have no light or when a block is on top of it.
-- [ ] Removed the ability to place glass blocks directly
+- [ ] Removed the ability to place grass blocks directly
 
 #### Stone
 
@@ -176,7 +167,7 @@
 
 ##### Light
 
-- [ ] Shadoews have been brightened
+- [ ] Shadows have been brightened
 
 ### Technical
 

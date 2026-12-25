@@ -7,12 +7,12 @@ mod texture;
 /// Where the code for the world lives
 mod world;
 
-use player::*;
-use texture::{
+pub use player::*;
+pub use texture::{
 	render::render,
 	*,
 };
-use world::*;
+pub use world::*;
 
 use util::{
 	TPS,
@@ -116,9 +116,9 @@ pub async fn run() -> Result<(), Box<dyn Error>> {
 }
 
 /// Returns the macroquad config for this version
-/// 
+///
 /// # Returns
-/// 
+///
 /// The macroquad config for this version
 pub fn conf() -> Conf {
 	Conf {

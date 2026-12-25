@@ -4,12 +4,10 @@ use util::{
 };
 
 use self::Ord::*;
-use super::{
-	Player,
-};
+use super::Player;
 use crate::world::{
 	Block,
-	World
+	World,
 };
 
 use macroquad::prelude::*;

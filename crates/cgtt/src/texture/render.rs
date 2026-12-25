@@ -1,5 +1,9 @@
 use super::Texture;
-use crate::{Block, Player, World};
+use crate::{
+	Block,
+	Player,
+	World,
+};
 
 use Face::*;
 use macroquad::prelude::*;

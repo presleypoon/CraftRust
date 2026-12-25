@@ -1,0 +1,10 @@
+cd crates\rd_132211
+e src\lib.rs
+tabnew src\texture.rs
+tabnew src\texture\render.rs
+tabnew src\world.rs
+tabnew src\world\player.rs
+tabnew src\world\player\ch_pos.rs
+tabnew src\world\player\ch_pos\aabb.rs
+tabnew Cargo.toml
+tabnew ..\..\rd_132211.vim

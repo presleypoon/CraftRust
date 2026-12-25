@@ -1,4 +1,5 @@
-tablast
-tabnew crates\util\src\lib.rs
-tabnew crates\util\src\log.rs
-tabnew crates\util\Cargo.toml
+cd crates\util
+e src\lib.rs
+tabnew src\log.rs
+tabnew Cargo.toml
+tabnew ..\..\util.vim

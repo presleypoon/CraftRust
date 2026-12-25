@@ -1,12 +1,19 @@
 use crate::{
 	CHUNK_X, CHUNK_Y, CHUNK_Z,
-	texture::{Texture, render::build_chunk},
+	texture::{
+		Texture,
+		render::build_chunk,
+	},
 };
 
 use macroquad::prelude::*;
 use std::{
 	collections::HashMap,
-	fmt::{Debug, Formatter, Result},
+	fmt::{
+		Debug,
+		Formatter,
+		Result,
+	},
 };
 
 /// Stores different block types
