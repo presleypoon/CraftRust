@@ -3,9 +3,9 @@ mod aabb;
 
 use util::DEBUG;
 
-pub use aabb::*;
 use super::Player;
 use crate::{
+	World,
 	CHUNK_X,
 	CHUNK_Z,
 };
@@ -63,5 +63,17 @@ impl Player {
 			72.0,
 			rand::gen_range(CHUNK_Z.start * 16, CHUNK_Z.end * 16) as f32
 		)
+	}
+}
+
+impl World {
+	/// Moves the player
+	///
+	/// # Arguments
+	///
+	/// * `world` - the world the player is interacting
+	pub fn move_player(&mut self) {
+		self.player.change_vel();
+		self.change_pos();
 	}
 }
